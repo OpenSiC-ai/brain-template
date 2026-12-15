@@ -5,7 +5,7 @@
   "template_ref": "main",
   "update_channel": "stable",
   "protocol_version": "2.5.0",
-  "protocol_released_at": "2026-12-15",
+  "protocol_released_at": "2026-12-16",
   "protocol_summary": "新增 template_repository，正式 Release 改从 OpenSiC-ai/brain-template 发现，同时保留原 template_authority",
   "managed_files": [
     ".LICENSE.brain-template",
