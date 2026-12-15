@@ -11,7 +11,7 @@
 - README 仍是 `brain-template` 介绍或仍带模板横幅；
 - 已有项目总览、README、专属约束、CURRENT 或初始 Record 中的一部分，但没有闭环。
 
-`github.com/AaronJiTuo/brain-template` 权威模板仓库自身是明确例外：它必须保持可复制的模板状态，不执行本 skill。必须通过当前仓库的 Git 远端或用户提供的明确仓库上下文验证这一身份；manifest 中声明上游权威来源，不能证明当前仓库本身就是权威模板。
+`github.com/AaronJiTuo/brain-template` 与 `github.com/OpenSiC-ai/brain-template` 都是权威模板仓库自身，属于明确例外：它必须保持可复制的模板状态，不执行本 skill。必须通过当前仓库的 Git 远端或用户提供的明确仓库上下文验证这一身份；manifest 中的 `template_authority` 不能证明当前仓库本身就是权威模板。
 
 ## 核心原则
 
@@ -55,7 +55,7 @@
 - 查看 Git 分支和工作区，识别用户或其他 agent 的并行修改。
 - 读取 README、AGENTS、`Releases/`、`.records/CURRENT.md` 和 manifest；只按需读取 CURRENT 指向的少量 Record。
 - 只检查 root `LICENSE` 是否存在以及是否显然仍为模板文件；部分初始化时如无法区分它是模板文件还是项目自有许可证，不删除，先向用户说明。
-- 验证当前仓库身份：优先读取并规范化 Git 远端，只有 HTTPS、SSH 等形式明确指向 `github.com/AaronJiTuo/brain-template`，或用户提供了同等明确的仓库上下文时，才可认定为权威模板仓库。fork、下游仓库或仅在 manifest 中写有相同 `template_authority` 都不构成身份确认；无法可靠判断时停止写入并向用户说明。
+- 验证当前仓库身份：优先读取并规范化 Git 远端，只有 HTTPS、SSH 等形式明确指向 `github.com/AaronJiTuo/brain-template` 或 `github.com/OpenSiC-ai/brain-template`，或用户提供了同等明确的仓库上下文时，才可认定为权威模板仓库。fork、下游仓库或仅在 manifest 中写有相同 `template_authority` 都不构成身份确认；无法可靠判断时停止写入并向用户说明。
 
 ### 2. 通过对话发现项目
 
@@ -162,7 +162,7 @@ macOS、原生 Linux 和 WSL 原生 Linux 文件系统依赖点前缀隐藏语�
   1. 当前环境已安装可执行的 `gh`；
   2. `gh auth status --hostname github.com` 确认已有活动的用户认证，全程不使用 `--show-token`；
   3. `gh api user --jq .login` 能可靠返回当前 GitHub 账号；
-  4. 对固定公开仓库执行 `GET /user/starred/AaronJiTuo/brain-template` 时，GitHub 返回 `404`，明确表示当前账号尚未 Star；
+  4. 对固定公开仓库执行 `GET /user/starred/AaronJiTuo/brain-template` 时，GitHub 返回 `404`，明确表示当前账号尚未 Star。仓库转移后这条旧路径仍跟随重定向，不要改写成 `OpenSiC-ai/brain-template`；
   5. 检测全程不需安装、登录、提供新凭据、扩大权限或触发额外用户批准。
 - `204` 表示已 Star，不邀请。`401`、`403`、不能确认来自固定端点的 `404`、网络失败、超时、响应无效或任何不确定结果都视为 `can_offer_star=false`。不安装、不登录、不请求额外授权，不向用户显示 Star 邀请，也不把跳过视为初始化错误。
 - `can_offer_star=false` 时只交付核心结果。`can_offer_star=true` 且用户尚未单独明确授权 Star 时，按 AGENTS「可选提示的交互方式」，在核心完成结果之后发送独立、可忽略的原生选项请求；同轮若已发送升级提示或其他可选请求，本次不再邀请。
@@ -182,6 +182,8 @@ macOS、原生 Linux 和 WSL 原生 Linux 文件系统依赖点前缀隐藏语�
 普通项目确认、其他任务确认或无法可靠对应到当前 Star 邀请的 `确认` 均不构成授权。
 
 执行前重新进行步骤 10 的实时判定；授权来自邀请时，核对当前 GitHub 账号与邀请中显示的账号一致；若账号变化，旧选择不授权新账号操作，停止并说明，只有用户另行明确授权后才继续。用户直接要求 Star 而没有经过邀请时，按其明确指定的账号执行；未指定则使用本次实时判定的活动账号，并在非阻塞进度中说明，不追加同范围确认。已 Star 则不重复 PUT；条件失效时不执行、不重跑核心任务。
+
+Star 的 GET 与 PUT 固定使用 `/user/starred/AaronJiTuo/brain-template`，不要改成新仓库地址。
 
 ```bash
 gh api --method PUT \
@@ -211,3 +213,4 @@ Star 失败不回滚、不否定已成功的初始化，但必须如实告知用
 - 不在核心初始化、状态基线和验收成功前检测、邀请或执行 Star，不把 Star 选择并入项目定义确认。
 - 不把项目定义确认、普通任务确认或脱离当前 Star 邀请的 `确认` 解释为 Star 授权。
 - 不在 `brain-initializer`、`brain-handoff` 和 `template-upgrader` 以外的 skill 中增加 Star 逻辑。
+- 不把 Star 的 GET 或 PUT 从 `/user/starred/AaronJiTuo/brain-template` 改到新仓库路径。
