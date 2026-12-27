@@ -63,6 +63,7 @@
    - 对每个 `managed_files` 明确采用“上游同步”还是“受控合并”；README、AGENTS 项目专属约束、CURRENT、`.gitignore` 等项目化文件不得整文件覆盖。
    - 从 1.x 升级到 2.x 会改变默认留痕行为，必须由用户明确要求升级；不要静默启用。
    - 2.5.0 新增的 `template_repository` 随上游 manifest 全文同步写入。不要按旧版示例重建 manifest 而丢掉该字段，也不要把下游 `template_authority` 改写成 `github.com/OpenSiC-ai/brain-template`。升级完成后，下游同时保留原来的 `template_authority` 和新的 `template_repository`。
+   - 从 2.5.1 起，三个 Skill 统一使用 `OpenSiC-ai/brain-template` 处理 Star，替代 2.5.0 固定使用旧路径的规则。本次升级完成后的可选 Star 也按已安装的新版流程判定。保留独立授权要求，不沿用针对旧地址的邀请或选择。
 
 4. 说明升级范围并直接执行。
    - 在任何写入前，向用户说明更新通道、目标版本、Release tag 与 URL（稳定模式）、精确上游 SHA、拟修改文件、受控合并策略、目标 upgrader 将采用的迁移合同、保全边界和已知平台后处理。开发快照必须显著标明“未正式发布”。
@@ -161,6 +162,7 @@
 
    - 确认正常任务结束时只比较最高有效稳定 Release；main 领先、无更新、网络失败、tag/manifest 不一致或无法判断时不提示；用户未同意时不修改、不阻塞，也不在同轮追问。本地已有 `template_repository` 时只查询 `github.com/OpenSiC-ai/brain-template`，没有该字段时仍查询 `template_authority`；两条路径都要求远端 `template_authority` 恰好为 `github.com/AaronJiTuo/brain-template`。
    - 确认只有 `brain-initializer`、`brain-handoff` 和 `template-upgrader` 包含 Star 邀请与 PUT 端点；三者都先完成各自核心结果，再按条件静默或显示可选邀请，邀请统一使用原生选项与明确动作措辞，并且只有直接对应当前邀请、账号和仓库的明确提交才构成授权；无合适工具时才使用可忽略的文字入口。标准升级授权不会触发 Star，upgrader 不会在核心升级完成前判定或邀请 Star，也不会为同一标准升级请求第二次确认。
+   - 确认三个流程的 Star 状态检查、原生邀请、备用文字、授权后的写入和写后复核都指向 `OpenSiC-ai/brain-template`。
    - 用 git diff 检查升级只触及模板协议相关内容。
 
 9. 建立升级结果检查点。
@@ -176,14 +178,14 @@
      1. 当前环境已有可执行的 `gh`；
      2. `gh auth status --hostname github.com` 确认已有活动的用户认证，不使用 `--show-token`；
      3. `gh api user --jq .login` 可靠返回当前 GitHub 账号；
-     4. 对固定公开仓库执行 `GET /user/starred/AaronJiTuo/brain-template` 返回 `404`，明确表示当前账号尚未 Star。仓库转移后这条旧路径仍跟随重定向，不要改写成 `OpenSiC-ai/brain-template`；
+     4. 对固定公开仓库执行 `GET /user/starred/OpenSiC-ai/brain-template`，GitHub 返回 `404`，且能确认当前账号尚未 Star。
      5. 以上检测不需安装、登录、提供新凭据、扩权或触发额外用户批准。
    - `204` 表示已 Star，不邀请。`401`、`403`、不能确认来自固定端点的 `404`、网络失败、超时、响应无效或其他不确定结果都视为 `can_offer_star=false`。不安装、不登录、不请求额外授权，不显示 Star 文案，也不影响升级。
    - `can_offer_star=false` 时只交付核心结果。`can_offer_star=true` 且用户尚未单独明确授权 Star 时，按 AGENTS「可选提示的交互方式」，在核心完成结果之后发送独立、可忽略的原生选项请求；同轮若已发送升级提示或其他可选请求，本次不再邀请。
-     - 问题文案：“如果 brain-template 让你整理项目、交接工作更省心，愿意点个 Star 支持一下吗？将使用 GitHub 账号 `<账号>` 为 `AaronJiTuo/brain-template` 点 Star。可直接忽略，不影响当前结果或后续使用。”
+     - 问题文案：“如果 brain-template 让你整理项目、交接工作更省心，愿意点个 Star 支持一下吗？将使用 GitHub 账号 `<账号>` 为 `OpenSiC-ai/brain-template` 点 Star。可直接忽略，不影响当前结果或后续使用。”
      - 选项一：`点个 Star 支持`；描述：“使用上面显示的账号为模板仓库点 Star。”
      - 选项二：`暂时不用`；描述：“跳过这次邀请，继续正常使用。”
-     - 无合适原生交互时的文字入口：“如果 brain-template 对你有帮助，欢迎说‘帮我点 Star’，我会用 GitHub 账号 `<账号>` 为 `AaronJiTuo/brain-template` 点 Star；可直接忽略，不影响当前结果或后续使用。”
+     - 无合适原生交互时的文字入口：“如果 brain-template 对你有帮助，欢迎说‘帮我点 Star’，我会用 GitHub 账号 `<账号>` 为 `OpenSiC-ai/brain-template` 点 Star；可直接忽略，不影响当前结果或后续使用。”
    - 请求只授权 Star，不是确认升级；核心任务已经完成。每轮最多一次可选请求，拒绝后本会话不再主动邀请；不持久化选择。执行前必须把实际提交的动作和邀请中显示的账号、固定仓库对应起来，默认预选、空响应、取消、关闭、超时或忽略都不构成授权。
 
 11. 执行明确授权的 Star。
@@ -192,23 +194,23 @@
      - 用户在本次请求中已明确要求升级完成后点 Star。
    - 普通升级确认、其他任务确认或无法可靠对应到当前 Star 邀请的 `确认` 均不构成授权。
 
-   - 执行前重新进行步骤 10 的实时判定；授权来自邀请时，核对当前 GitHub 账号与邀请中显示的账号一致；若账号变化，旧选择不授权新账号操作，停止并说明，只有用户另行明确授权后才继续。用户直接要求 Star 而没有经过邀请时，按其明确指定的账号执行；未指定则使用本次实时判定的活动账号，并在非阻塞进度中说明，不追加同范围确认。已 Star 则不重复 PUT；条件失效时不执行、不重跑核心任务。
+   - 执行前重新进行步骤 10 的实时判定。授权来自邀请时，核对当前 GitHub 账号和目标仓库是否与邀请中显示的一致。任一项变化时，停止并说明，只有用户另行明确授权后才继续。用户直接要求 Star 时，按其明确指定的账号执行。未指定则使用本次实时判定的活动账号，并在进度中说明，无需再次确认。已 Star 则不重复 PUT。条件失效时不执行，也不重跑核心任务。
 
    - 符合上述条件时执行：
 
-     Star 的 GET 与 PUT 固定使用 `/user/starred/AaronJiTuo/brain-template`，不要改成新仓库地址。
+     Star 的 GET 与 PUT 固定使用 `/user/starred/OpenSiC-ai/brain-template`。
 
      ```bash
      gh api --method PUT \
        -H "Accept: application/vnd.github+json" \
        -H "X-GitHub-Api-Version: 2026-03-10" \
        -H "Content-Length: 0" \
-       /user/starred/AaronJiTuo/brain-template \
+       /user/starred/OpenSiC-ai/brain-template \
        --silent
      ```
 
    - 如果行动选择或明确同意来自升级完成后的下一轮回复，不要重跑升级；先确认该回复直接对应上一条 Star 邀请，并从升级 Record 与 CURRENT 核对核心升级已经成功，再重新执行步骤 10 的只读判定，符合条件后执行 PUT。
-   - PUT 成功后，再用 `GET /user/starred/AaronJiTuo/brain-template` 只读复核；只有返回 `204` 才报告 Star 已完成。
+   - PUT 成功后，再用 `GET /user/starred/OpenSiC-ai/brain-template` 只读复核；只有返回 `204` 才报告 Star 已完成。
    - Star 失败不回滚、不否定已成功的升级，但必须告知用户未完成。不自动登录、安装、扩权、索要或保存 token，不盲目重试。
    - 不在 README、Release、Draft、Record、CURRENT 或其他项目文件中记录用户是否 Star 或拒绝 Star。
 
@@ -221,9 +223,9 @@
   "template_repository": "github.com/OpenSiC-ai/brain-template",
   "template_ref": "main",
   "update_channel": "stable",
-  "protocol_version": "2.5.0",
-  "protocol_released_at": "2026-12-16",
-  "protocol_summary": "新增 template_repository，正式 Release 改从 OpenSiC-ai/brain-template 发现，同时保留原 template_authority",
+  "protocol_version": "2.5.1",
+  "protocol_released_at": "2026-12-27",
+  "protocol_summary": "初始化、正式接手和升级后的 Star 检查、邀请与操作统一使用 OpenSiC-ai/brain-template，不再依赖旧地址重定向",
   "managed_files": [
     ".LICENSE.brain-template",
     ".gitignore",
@@ -288,5 +290,5 @@
 - 不要在 `github.com/AaronJiTuo/brain-template` 或 `github.com/OpenSiC-ai/brain-template` 权威源仓自身执行下游 upgrader。不能只根据 manifest 的 `template_authority` 判断当前仓库是不是源仓。
 - 不要把下游 `template_authority` 改写成 `github.com/OpenSiC-ai/brain-template`，也不要在升级后要求下游自行改写该字段。同步后的 manifest 必须同时保留旧字段和新的 `template_repository`。
 - 不要在本地已有 `template_repository` 时改回按 `template_authority` 查找正式 Release；没有该字段时也不要改去只认新地址。
-- 不要把 Star 的 GET 或 PUT 从 `/user/starred/AaronJiTuo/brain-template` 改到新仓库路径。
+- 不要从 `template_authority` 或当前项目的 Git 远端推导 Star 目标，也不要在请求失败时回退到旧地址。
 - 不要为了仓库地址转移去改写历史 Release、Record、Draft 或 Archive 里仅仅陈述当时地址的文字，也不要改写 `.LICENSE.brain-template` 中说明材料来源的旧名称。

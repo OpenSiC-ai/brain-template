@@ -4,9 +4,9 @@
   "template_repository": "github.com/OpenSiC-ai/brain-template",
   "template_ref": "main",
   "update_channel": "stable",
-  "protocol_version": "2.5.0",
-  "protocol_released_at": "2026-12-16",
-  "protocol_summary": "新增 template_repository，正式 Release 改从 OpenSiC-ai/brain-template 发现，同时保留原 template_authority",
+  "protocol_version": "2.5.1",
+  "protocol_released_at": "2026-12-27",
+  "protocol_summary": "初始化、正式接手和升级后的 Star 检查、邀请与操作统一使用 OpenSiC-ai/brain-template，不再依赖旧地址重定向",
   "managed_files": [
     ".LICENSE.brain-template",
     ".gitignore",
